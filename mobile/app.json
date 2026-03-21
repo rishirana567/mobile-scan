@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "QR Pay",
+    "slug": "qr-pay",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "qrpay",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.qrpay.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "QR Pay needs access to your camera to scan QR codes for payments."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1a73e8"
+      },
+      "package": "com.qrpay.app",
+      "permissions": ["CAMERA"]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "QR Pay needs access to your camera to scan QR codes for payments."
+        }
+      ]
+    ]
+  }
+}

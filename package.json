@@ -1,0 +1,17 @@
+{
+  "name": "qr-pay",
+  "version": "1.0.0",
+  "description": "QR Code Payment System - Scan QR codes to transfer money",
+  "private": true,
+  "workspaces": [
+    "mobile",
+    "backend"
+  ],
+  "scripts": {
+    "backend:dev": "cd backend && npm run dev",
+    "backend:build": "cd backend && npm run build",
+    "mobile:start": "cd mobile && npx expo start",
+    "mobile:android": "cd mobile && npx expo start --android",
+    "mobile:ios": "cd mobile && npx expo start --ios"
+  }
+}
