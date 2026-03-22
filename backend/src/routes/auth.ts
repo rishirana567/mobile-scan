@@ -1,9 +1,9 @@
 import { Router, Response } from 'express';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { getDatabase } from '../db/database';
+import { dbGet, dbRun } from '../db/database';
 import { authenticate, AuthRequest } from '../middleware/auth';
 
 export const authRouter = Router();
@@ -28,9 +28,8 @@ authRouter.post('/register', async (req, res: Response) => {
     }
 
     const { email, name, password } = parsed.data;
-    const db = getDatabase();
 
-    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    const existing = dbGet('SELECT id FROM users WHERE email = ?', [email]);
     if (existing) {
       res.status(409).json({ success: false, error: 'Email already registered' });
       return;
@@ -39,12 +38,9 @@ authRouter.post('/register', async (req, res: Response) => {
     const passwordHash = await bcrypt.hash(password, 12);
     const id = uuidv4();
 
-    db.prepare('INSERT INTO users (id, email, name, password_hash) VALUES (?, ?, ?, ?)').run(
-      id,
-      email,
-      name,
-      passwordHash
-    );
+    dbRun('INSERT INTO users (id, email, name, password_hash) VALUES (?, ?, ?, ?)', [
+      id, email, name, passwordHash,
+    ]);
 
     const token = jwt.sign({ userId: id }, process.env.JWT_SECRET!, { expiresIn: '7d' });
 
@@ -67,9 +63,8 @@ authRouter.post('/login', async (req, res: Response) => {
     }
 
     const { email, password } = parsed.data;
-    const db = getDatabase();
 
-    const user = db.prepare('SELECT id, email, name, password_hash FROM users WHERE email = ?').get(email) as
+    const user = dbGet('SELECT id, email, name, password_hash FROM users WHERE email = ?', [email]) as
       | { id: string; email: string; name: string; password_hash: string }
       | undefined;
 
@@ -97,8 +92,7 @@ authRouter.post('/login', async (req, res: Response) => {
 });
 
 authRouter.get('/me', authenticate, (req: AuthRequest, res: Response) => {
-  const db = getDatabase();
-  const user = db.prepare('SELECT id, email, name, created_at FROM users WHERE id = ?').get(req.userId!) as
+  const user = dbGet('SELECT id, email, name, created_at FROM users WHERE id = ?', [req.userId!]) as
     | { id: string; email: string; name: string; created_at: string }
     | undefined;
 

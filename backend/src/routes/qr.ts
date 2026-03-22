@@ -1,6 +1,6 @@
 import { Router, Response } from 'express';
 import { z } from 'zod';
-import { getDatabase } from '../db/database';
+import { dbGet } from '../db/database';
 import { authenticate, AuthRequest } from '../middleware/auth';
 import type { QrPayload } from '../models/types';
 
@@ -10,12 +10,10 @@ qrRouter.use(authenticate);
 
 // Generate QR payload for a bank account
 qrRouter.get('/generate/:accountId', (req: AuthRequest, res: Response) => {
-  const db = getDatabase();
-  const account = db
-    .prepare(
-      'SELECT id, bank_name, account_number, account_holder_name, ifsc_code FROM bank_accounts WHERE id = ? AND user_id = ?'
-    )
-    .get(req.params.accountId, req.userId!) as
+  const account = dbGet(
+    'SELECT id, bank_name, account_number, account_holder_name, ifsc_code FROM bank_accounts WHERE id = ? AND user_id = ?',
+    [req.params.accountId, req.userId!]
+  ) as
     | { id: string; bank_name: string; account_number: string; account_holder_name: string; ifsc_code: string }
     | undefined;
 
@@ -71,8 +69,7 @@ qrRouter.post('/validate', (req: AuthRequest, res: Response) => {
   }
 
   // Verify the account exists
-  const db = getDatabase();
-  const account = db.prepare('SELECT id FROM bank_accounts WHERE id = ?').get(payloadParsed.data.accountId);
+  const account = dbGet('SELECT id FROM bank_accounts WHERE id = ?', [payloadParsed.data.accountId]);
 
   if (!account) {
     res.status(404).json({ success: false, error: 'Destination account not found' });
